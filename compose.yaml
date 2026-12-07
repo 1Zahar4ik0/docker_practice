@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    image: docker-calculator:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 15
+
+volumes:
+  redis-data:
